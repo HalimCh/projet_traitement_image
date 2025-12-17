@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Application web professionnelle de prétraitement d'images">
+    <meta name="author" content="ImagePrep">
+    <title>ImagePrep - Prétraitement d'images</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">📷</div>
+                <div>
+                    <h1>ImagePrep</h1>
+                    <p>Prétraitement d'images</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <button id="undoBtn" class="btn btn-ghost" title="Annuler (Ctrl+Z)" disabled>
+                    <span>⟲</span> Annuler
+                </button>
+                <button id="redoBtn" class="btn btn-ghost" title="Rétablir (Ctrl+Y)" disabled>
+                    <span>⟳</span> Rétablir
+                </button>
+                <div class="separator"></div>
+                <button id="compareBtn" class="btn btn-secondary" disabled>
+                    <span>⊟</span> Comparer
+                </button>
+                <button id="downloadBtn" class="btn btn-primary" disabled>
+                    <span>⬇</span> Télécharger
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Left Sidebar - Tools -->
+        <aside class="sidebar sidebar-left">
+            <div class="sidebar-header">
+                <h2>Outils</h2>
+                <button id="resetBtn" class="btn btn-sm">Réinitialiser</button>
+            </div>
+            
+            <div class="tools-container">
+                <!-- Adjustments Section -->
+                <div class="tool-section">
+                    <h3><span>⚙️</span> Ajustements</h3>
+                    <div class="tool-content">
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="grayscaleCheck">
+                                <span>Niveaux de gris</span>
+                            </label>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>
+                                <span>☀️ Luminosité</span>
+                                <span class="value" id="brightnessValue">0</span>
+                            </label>
+                            <input type="range" id="brightnessSlider" min="-100" max="100" value="0" step="1">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>
+                                <span>◐ Contraste</span>
+                                <span class="value" id="contrastValue">0</span>
+                            </label>
+                            <input type="range" id="contrastSlider" min="-100" max="100" value="0" step="1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="tool-section">
+                    <h3><span>💧</span> Filtres</h3>
+                    <div class="tool-content">
+                        <div class="control-group">
+                            <label>
+                                <span>Flou</span>
+                                <span class="value" id="blurValue">0</span>
+                            </label>
+                            <input type="range" id="blurSlider" min="0" max="20" value="0" step="1">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>Type de flou</label>
+                            <select id="blurType">
+                                <option value="gaussian">Gaussien</option>
+                                <option value="median">Médian</option>
+                                <option value="bilateral">Bilatéral</option>
+                                <option value="average">Moyenne</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="thresholdCheck">
+                                <span>Seuillage</span>
+                            </label>
+                        </div>
+                        
+                        <div class="control-group" id="thresholdControls" style="display: none;">
+                            <label>
+                                <span>Seuil</span>
+                                <span class="value" id="thresholdValue">127</span>
+                            </label>
+                            <input type="range" id="thresholdSlider" min="0" max="255" value="127" step="1">
+                            
+                            <label style="margin-top: 0.5rem;">Type</label>
+                            <select id="thresholdType">
+                                <option value="binary">Binaire</option>
+                                <option value="binary_inv">Binaire inversé</option>
+                                <option value="adaptive_mean">Adaptatif (Moyenne)</option>
+                                <option value="adaptive_gaussian">Adaptatif (Gaussien)</option>
+                                <option value="otsu">Otsu</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="edgeDetectionCheck">
+                                <span>Détection de contours</span>
+                            </label>
+                        </div>
+
+                        <div class="control-group" id="edgeControls" style="display: none;">
+                            <label>Méthode</label>
+                            <select id="edgeMethod">
+                                <option value="canny">Canny</option>
+                                <option value="sobel">Sobel</option>
+                                <option value="laplacian">Laplacien</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transformations Section -->
+                <div class="tool-section">
+                    <h3><span>🔄</span> Transformations</h3>
+                    <div class="tool-content">
+                        <div class="control-group">
+                            <label>
+                                <span>Rotation (°)</span>
+                                <span class="value" id="rotationValue">0</span>
+                            </label>
+                            <input type="range" id="rotationSlider" min="0" max="360" value="0" step="1">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>
+                                <span>Échelle (%)</span>
+                                <span class="value" id="scaleValue">100</span>
+                            </label>
+                            <input type="range" id="scaleSlider" min="10" max="200" value="100" step="1">
+                        </div>
+                        
+                        <div class="button-group">
+                            <button id="flipHBtn" class="btn btn-secondary">⇄ Flip H</button>
+                            <button id="flipVBtn" class="btn btn-secondary">⇅ Flip V</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Section -->
+                <div class="tool-section">
+                    <h3><span>✨</span> Avancé</h3>
+                    <div class="tool-content">
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="normalizeCheck">
+                                <span>Normaliser</span>
+                            </label>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="equalizeCheck">
+                                <span>Égaliser histogramme</span>
+                            </label>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="detectFacesCheck">
+                                <span>Détecter visages</span>
+                            </label>
+                        </div>
+                        <div id="facesInfo" class="info-box" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Channels Section -->
+                <div class="tool-section">
+                    <h3><span>🎨</span> Canaux</h3>
+                    <div class="tool-content">
+                        <div class="control-group">
+                            <label>Canal</label>
+                            <select id="channelSelect">
+                                <option value="all">Tous les canaux</option>
+                                <option value="red">Rouge (R)</option>
+                                <option value="green">Vert (G)</option>
+                                <option value="blue">Bleu (B)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Canvas Area -->
+        <main class="canvas-area">
+            <!-- Upload Area (visible when no image) -->
+            <div id="uploadArea" class="upload-area">
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                <div class="upload-content">
+                    <div class="upload-icon">⬆️</div>
+                    <h3>Déposez votre image ici</h3>
+                    <p>ou cliquez pour parcourir vos fichiers</p>
+                    <div class="upload-info">
+                        <span>📷</span>
+                        <span>PNG, JPG, WEBP supportés (max 16MB)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Display (visible when image loaded) -->
+            <div id="imageDisplay" class="image-display" style="display: none;">
+                <div id="imageContainer" class="image-container">
+                    <canvas id="originalCanvas"></canvas>
+                    <canvas id="processedCanvas"></canvas>
+                    <div id="comparisonSlider" class="comparison-slider">
+                        <div class="slider-handle">⋮</div>
+                    </div>
+                    <div class="image-label label-original">Original</div>
+                    <div class="image-label label-processed">Traité</div>
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+                <div class="spinner"></div>
+                <p>Traitement en cours...</p>
+            </div>
+
+            <!-- Gallery (bottom of canvas area) -->
+            <div id="gallery" class="gallery" style="display: none;"></div>
+        </main>
+
+        <!-- Right Sidebar - Histogram & Analysis -->
+        <aside class="sidebar sidebar-right">
+            <div class="sidebar-header">
+                <h2>Analyse</h2>
+            </div>
+            
+            <!-- Histogram Mode Selector -->
+            <div class="histogram-controls">
+                <button class="btn btn-sm active" data-mode="rgb">RGB</button>
+                <button class="btn btn-sm" data-mode="gray">Gris</button>
+            </div>
+            
+            <!-- Histogram Display -->
+            <div id="histogramContainer" class="histogram-container">
+                <canvas id="histogramCanvas"></canvas>
+                <div class="histogram-labels">
+                    <span>0</span>
+                    <span>128</span>
+                    <span>255</span>
+                </div>
+            </div>
+
+            <!-- Image Information -->
+            <div class="image-info">
+                <h3>Informations</h3>
+                <div id="imageInfoContent">
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">Chargez une image pour voir les informations</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
